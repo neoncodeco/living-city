@@ -1,0 +1,82 @@
+@import "tailwindcss";
+@import "@fontsource-variable/anek-latin/wght.css";
+@import "@fontsource-variable/anek-bangla/wght.css";
+
+/* Colours of a drawing office: paper, ink and one survey red. */
+:root {
+  color-scheme: light;
+  --background: #f1f2f0;
+  --foreground: #1d2326;
+  --card: #fafaf9;
+  --primary: #a8271c;
+  --primary-foreground: #ffffff;
+  --secondary: #e2e4e1;
+  --secondary-foreground: #1d2326;
+  --muted: #e7e9e6;
+  --muted-foreground: #545d61;
+  --accent: #dcdfdb;
+  --border: #c3c8c4;
+  --input: #8d9693;
+  --ring: #a8271c;
+  --ink: #1d2326;
+  --header: 48px;
+  --sheet: 25.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ink: var(--ink);
+  --font-sans: "Anek Latin Variable", "Anek Bangla Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { background: #9ea7a8; scroll-padding-top: calc(var(--header) + 12px); }
+  body { @apply text-foreground font-sans text-[17px] leading-normal antialiased; overflow-x: clip; }
+  html[lang="bn"] body { line-height: 1.65; }
+  h1, h2, h3 { @apply font-semibold leading-tight text-balance; }
+  html[lang="bn"] :is(h1, h2, h3) { line-height: 1.35; }
+  h1 { font-size: 1.85rem; }
+  h2 { font-size: 1.35rem; }
+  h3 { font-size: 1.1rem; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .on-ink :focus-visible { outline-color: #fff; }
+  button, a, select, input, summary { touch-action: manipulation; }
+}
+
+/* The page lies above the model: only real panels catch the pointer. */
+.over-model { pointer-events: none; position: relative; z-index: 10; }
+/* Slightly see-through on purpose. In software-rendered Chrome, a fully opaque panel over part of the fixed WebGL canvas
+   made the visible part draw shifted by the height of the covered strip. An opacity just below 1 stopped it. The likely
+   cause is that Chrome skips the hidden part of the canvas, but that was not confirmed, so keep this until it is retested. */
+.over-model .solid { pointer-events: auto; opacity: 0.999; }
+
+/* Notes on the model: words on the drawing, a thin leader line, and the point it refers to. */
+.tag { position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--ink); font-size: 15px; line-height: 1.2; }
+.tag-words { position: absolute; bottom: calc(var(--lift) + 1px); transform: translateX(-50%); display: block; background: #f1f2f0f2; padding: 3px 7px 2px; font-weight: 600; border-bottom: 1.5px solid var(--ink); }
+.tag-detail { display: block; font-weight: 400; font-size: 14px; }
+.tag-line { position: absolute; left: var(--lean, 0); bottom: 0; width: 1.5px; margin-left: -.75px; height: var(--lift); background: var(--ink); }
+.tag-line::after { content: ""; position: absolute; bottom: -3px; left: -2.25px; width: 6px; height: 6px; background: var(--ink); }
+.tag[data-kind="room"] .tag-words { bottom: auto; transform: translate(-50%, -50%); text-align: center; font-size: 15px; padding: 2px 5px 1px; border: 0; background: #f1f2f0e0; }
+.tag[data-kind="room"] .tag-detail { font-size: 14px; font-variant-numeric: tabular-nums; }
+.tag[data-kind="measure"] .tag-words { bottom: auto; transform: translate(-50%, -50%); font-size: 14px; border: 0; padding: 1px 5px 0; background: #f1f2f0; font-variant-numeric: tabular-nums; }
+.tag[data-selected="true"] .tag-words { background: var(--primary); color: #fff; }
+.tag[data-faint="true"] { opacity: .72; }
+.tag { opacity: 1; animation: tag-in .35s ease-out; }
+@keyframes tag-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
